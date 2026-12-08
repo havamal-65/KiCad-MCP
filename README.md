@@ -2,6 +2,16 @@
 
 A pure Python [Model Context Protocol (MCP)](https://modelcontextprotocol.io) server for KiCad EDA automation. Enable AI assistants like Claude, Cursor, and others to interact with KiCad projects programmatically.
 
+## What the workflow checks
+
+In Claude Code, `/build-pcb` guides a circuit board design from schematic through
+layout and export, pausing for human approval between stages. The routing tool
+also enforces its own checks. For example, an inward-facing edge connector
+blocks routing. If the board changes after it passes validation, the result
+expires and routing requires a fresh check.
+
+[Connector validation tests](tests/test_autoroute_gate.py) · [Setup](#installation) · [Desktop launcher](#desktop-launcher-ui)
+
 ## Overview
 
 KiCad MCP Server provides a standardized interface for AI assistants to read, analyze, and modify KiCad electronic design automation (EDA) files. It supports multiple backend implementations to work with KiCad in different environments and use cases.
@@ -37,20 +47,16 @@ KiCad MCP Server provides a standardized interface for AI assistants to read, an
 - Python 3.10 or higher
 - KiCad 7.0+ (optional, depending on backend)
 
-### From PyPI (Coming Soon)
-
-```bash
-python -m venv .venv
-source .venv/bin/activate   # Windows: .venv\Scripts\activate
-pip install kicad-mcp
-```
-
 ### From Source
+
+There is no installer download on the GitHub Releases page. Use this source install to get started.
 
 ```bash
 git clone https://github.com/havamal-65/KiCad-MCP.git
 cd KiCad-MCP
-pip install -e .
+python -m venv .venv
+source .venv/bin/activate   # Windows PowerShell: .venv\Scripts\Activate.ps1
+python -m pip install -e .
 ```
 
 ### Optional Dependencies
@@ -68,13 +74,13 @@ For auto-routing functionality (requires Java and FreeRouting):
 
 For development:
 ```bash
-pip install kicad-mcp[dev]
+python -m pip install -e ".[dev]"
 ```
 
 For the desktop launcher (a status dashboard that brings up the whole stack — see
 [Desktop Launcher](#desktop-launcher-ui) below):
 ```bash
-pip install kicad-mcp[launcher]   # pywebview + psutil
+python -m pip install -e ".[launcher]"   # pywebview + psutil
 ```
 On Windows the launcher uses the system **WebView2** runtime (preinstalled on
 Windows 11). It is a standalone dev tool run from source and is **not** part of the
@@ -158,7 +164,7 @@ no mock data):
 board, starts the MCP HTTP server, and launches a Claude Code session), **Restart MCP**
 (reloads server code without the manual kill + `/mcp`), and **Stop MCP**.
 
-**Run it** (after `pip install kicad-mcp[launcher]`):
+**Run it** (after `python -m pip install -e ".[launcher]"`):
 
 ```bash
 python -m launcher
